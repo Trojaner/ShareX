@@ -370,7 +370,9 @@ public sealed partial class PixelEditorWindow
         bool systemButtons = ShareX.Platform.PlatformServices.IsInitialized && ShareX.Platform.PlatformServices.Current.Windows.UsesSystemWindowButtons;
         ExtendClientAreaToDecorationsHint = true;
         ExtendClientAreaTitleBarHeightHint = TitleBarHeight;
-        WindowDecorations = systemButtons ? WindowDecorations.Full : WindowDecorations.BorderOnly;
+        WindowDecorations = WindowDecorations.Full;
+        // Avalonia 12.2+:
+        // WindowDrawnDecorations.SetTitleBarDecorations(this, TitleBarDecorations.None);
 
         Image icon = new() { Width = 16, Height = 16, Margin = new Thickness(systemButtons ? 74 : 10, 0, 4, 0), Source = LoadTitleBarIcon(), IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center };
         RenderOptions.SetBitmapInterpolationMode(icon, BitmapInterpolationMode.HighQuality);
