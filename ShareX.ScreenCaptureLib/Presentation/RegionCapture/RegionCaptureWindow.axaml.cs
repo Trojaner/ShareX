@@ -940,7 +940,8 @@ public partial class RegionCaptureWindow : Window
             return;
         }
 
-        _lastPointerPoint = ClampPoint(e.GetPosition(_annotationCanvas));
+        _lastPhysicalPointerPoint = ClampPoint(e.GetPosition(_annotationCanvas));
+        _lastPointerPoint = _lastPhysicalPointerPoint;
         UpdateHud(_lastPointerPoint);
     }
 
