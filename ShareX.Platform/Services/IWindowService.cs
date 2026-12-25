@@ -270,6 +270,13 @@ public interface IWindowService
     {
     }
 
+    /// <summary>
+    /// Makes sure one of ShareX's own windows that was just activated really is in the foreground. Needed on Windows, which
+    /// ignores activation from a process that did not receive the last input event. Elsewhere activating the window is enough and
+    /// this does nothing. Returns false when the window could not be brought to the foreground.
+    /// </summary>
+    bool EnsureForegroundWindow(long windowHandle) => true;
+
     /// <summary>Whether <see cref="CreateOverlay"/> works.</summary>
     FeatureSupport OverlaySupport { get; }
 

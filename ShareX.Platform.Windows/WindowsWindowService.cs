@@ -129,6 +129,28 @@ public sealed unsafe class WindowsWindowService : IWindowService
 
     public bool ActivateWindow(long windowHandle) => windowHandle != 0 && Win32.SetForegroundWindow((IntPtr)windowHandle);
 
+    public bool EnsureForegroundWindow(long windowHandle)
+    {
+        IntPtr hwnd = (IntPtr)windowHandle;
+
+        if (hwnd == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        if (Win32.GetForegroundWindow() == hwnd)
+        {
+            return true;
+        }
+
+        // Windows ignores SetForegroundWindow from a process that did not receive the last input event. Sending an empty mouse
+        // input first lifts that restriction for this process.
+        Win32.INPUT input = new Win32.INPUT { type = Win32.INPUT_MOUSE };
+        Win32.SendInput(1, &input, sizeof(Win32.INPUT));
+        Win32.SetForegroundWindow(hwnd);
+        return Win32.GetForegroundWindow() == hwnd;
+    }
+
     public bool SetOverlayStyle(long windowHandle, bool clickThrough)
     {
         IntPtr hwnd = (IntPtr)windowHandle;

@@ -751,6 +751,7 @@ public partial class RegionCaptureWindow : Window
                     PlatformServices.Current.Windows.ActivateOwnApplication();
                 }
                 Activate();
+                EnsureForegroundWindow();
                 Focus();
             }
 
@@ -2970,6 +2971,22 @@ public partial class RegionCaptureWindow : Window
         PlatformPoint anchor = RegionCaptureDpi.Anchor(new PlatformRectangle(
             _request.ScreenBounds.X, _request.ScreenBounds.Y, _request.ScreenBounds.Width, _request.ScreenBounds.Height));
         return Screens.ScreenFromPoint(new PixelPoint(anchor.X, anchor.Y))?.Scaling ?? Screens.Primary?.Scaling ?? 1;
+    }
+
+    // Windows can refuse to activate the overlay after a global hotkey, and Esc then goes to the window behind it.
+    private void EnsureForegroundWindow()
+    {
+        IntPtr handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+
+        if (handle == IntPtr.Zero || !PlatformServices.IsInitialized)
+        {
+            return;
+        }
+
+        if (!PlatformServices.Current.Windows.EnsureForegroundWindow(handle.ToInt64()))
+        {
+            DebugHelper.WriteLine("Region capture window could not be brought to the foreground.");
+        }
     }
 
     private static byte GetDimAlpha(RegionCaptureOptions options)
